@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0
 #
-# AnyKernel3 packaging. Sets RELEASE_STRING, ZIP_FILE and MODULES_FILE for the
-# caller.
+# AnyKernel3 packaging. Sets RELEASE_STRING, ZIP_FILE, MODULES_FILE and
+# KERNELSU_FILE for the caller.
 
 package() {
 	local variant=$1 object_dir=$2 name image anykernel_dir
@@ -43,4 +43,27 @@ package_modules() {
 
 	MODULES_FILE=${ZIP_FILE%.zip}-modules.tar.gz
 	tar -C "$staging" --sort=name --owner=0 --group=0 -czf "$MODULES_FILE" .
+}
+
+# A KernelSU module which loads the scheduler drivers of this build at boot.
+package_kernelsu() {
+	local staging=$1/modules-staging module_dir=$1/kernelsu module
+
+	KERNELSU_FILE=
+	[ -f "$staging/oplus_bsp_sched_assist.ko" ] || return 0
+	rm -rf "$module_dir"
+	cp -r "$ROOT/kernelsu" "$module_dir"
+	mkdir "$module_dir/modules"
+	while read -r module; do
+		cp "$staging/$module.ko" "$module_dir/modules/"
+	done < "$module_dir/modules.load"
+	cp "$KERNEL_DIR/COPYING" "$module_dir/LICENSE"
+	echo "$RELEASE_STRING" > "$module_dir/kernel.release"
+	sed -i -e "s|@VERSION@|$CODENAME-$(jakarta_date +%Y%m%d)|" \
+		-e "s|@VERSION_CODE@|$(jakarta_date +%Y%m%d)|" \
+		-e "s|@KERNEL@|$RELEASE_STRING|" "$module_dir/module.prop"
+
+	KERNELSU_FILE=${ZIP_FILE%.zip}-KernelSU-module.zip
+	rm -f "$KERNELSU_FILE"
+	(cd "$module_dir" && zip -qr9 "$KERNELSU_FILE" *)
 }

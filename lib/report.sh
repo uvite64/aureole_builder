@@ -45,10 +45,12 @@ report_result() {
 	block=$(result_block "$variant" "$seconds")
 	RESULTS+=("$RELEASE_STRING ($duration)" "  $ZIP_FILE")
 	[ -z "$MODULES_FILE" ] || RESULTS+=("  $MODULES_FILE")
+	[ -z "$KERNELSU_FILE" ] || RESULTS+=("  $KERNELSU_FILE")
 	FINISH_LINES+="${FINISH_LINES:+$'\n'$'\n'}<b>$name</b>"$'\n'"$block"
 
 	telegram_send_file "$ZIP_FILE" "<b>Build success</b> - $name"$'\n'$'\n'"$block"
 	[ -z "$MODULES_FILE" ] || telegram_send_file "$MODULES_FILE" "<b>OPLUS modules</b> - $name"
+	[ -z "$KERNELSU_FILE" ] || telegram_send_file "$KERNELSU_FILE" "<b>KernelSU module</b> - $name"
 }
 
 report_failure() {

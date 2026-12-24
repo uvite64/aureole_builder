@@ -20,6 +20,7 @@ tag=${CODENAME,,}-${RELEASE_TYPE}-${date//-/}-r$GITHUB_RUN_NUMBER-${KERNEL_BRANC
 zips=("$ROOT"/release/*-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].zip)
 shopt -s nullglob
 modules=("$ROOT"/release/*-modules.tar.gz)
+kernelsu=("$ROOT"/release/*-KernelSU-module.zip)
 shopt -u nullglob
 version=$(basename "${zips[0]}" | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+)-[0-9]{8}\.zip$/\1/')
 
@@ -66,6 +67,9 @@ fi
 	for file in "${modules[@]}"; do
 		echo "| OPLUS modules | \`$(basename "$file")\` | \`$(sha256sum "$file" | cut -c1-16)\` |"
 	done
+	for file in "${kernelsu[@]}"; do
+		echo "| KernelSU module | \`$(basename "$file")\` | \`$(sha256sum "$file" | cut -c1-16)\` |"
+	done
 	echo
 	echo "$heading"
 	echo
@@ -82,4 +86,4 @@ prerelease=--prerelease
 gh release create "$tag" -R "$GITHUB_REPOSITORY" $prerelease \
 	--title "Aureole Kernel $CODENAME $version ($date) - $RELEASE_TYPE build" \
 	--notes-file "$ROOT/release/notes.md" \
-	"${zips[@]}" "${modules[@]}" "$ROOT"/release/*-Image.gz
+	"${zips[@]}" "${modules[@]}" "${kernelsu[@]}" "$ROOT"/release/*-Image.gz
