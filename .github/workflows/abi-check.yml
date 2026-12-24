@@ -4,11 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       codename:
-        description: Codename, 1-14 characters (android12-5.10-staging)
+        description: Codename, 1-14 characters
         required: true
-      codename_perf:
-        description: Codename for android12-5.10-perf-staging, only used by both-staging
-        required: false
       lto:
         description: Link time optimization mode
         type: choice
@@ -17,8 +14,8 @@ on:
       branch:
         description: Kernel branch
         type: choice
-        options: [android12-5.10-staging, android12-5.10-perf-staging, both-staging, android12-5.10]
-        default: android12-5.10-staging
+        options: [aureole_oplus, aureole, both]
+        default: aureole_oplus
       other_branch:
         description: Any other branch, overrides the choice above
         required: false
@@ -42,12 +39,11 @@ jobs:
           BRANCH: ${{ inputs.branch }}
           OTHER: ${{ inputs.other_branch }}
           NAME: ${{ inputs.codename }}
-          NAME_PERF: ${{ inputs.codename_perf }}
         run: |
-          if [ -n "$OTHER" ]; then list='[{"branch":"'$OTHER'","codename":"'$NAME'"}]'
-          elif [ "$BRANCH" = both-staging ]; then
-            list='[{"branch":"android12-5.10-staging","codename":"'$NAME'"},{"branch":"android12-5.10-perf-staging","codename":"'${NAME_PERF:-$NAME}'"}]'
-          else list='[{"branch":"'$BRANCH'","codename":"'$NAME'"}]'; fi
+          if [ -n "$OTHER" ]; then set -- "$OTHER"
+          elif [ "$BRANCH" = both ]; then set -- aureole_oplus aureole
+          else set -- "$BRANCH"; fi
+          list=$(jq -cn --arg codename "$NAME" '$ARGS.positional | map({branch: ., codename: $codename})' --args "$@")
           echo "branches=$list" >> "$GITHUB_OUTPUT"
 
   abi:
@@ -109,7 +105,7 @@ jobs:
           key: ccache-${{ env.KERNEL_BRANCH }}-${{ inputs.lto }}-${{ github.run_id }}
           restore-keys: |
             ccache-${{ env.KERNEL_BRANCH }}-${{ inputs.lto }}-
-            ccache-android12-5.10-staging-${{ inputs.lto }}-
+            ccache-aureole_oplus-${{ inputs.lto }}-
 
       - name: Check ABI
         env:

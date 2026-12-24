@@ -15,8 +15,7 @@ KERNEL_DIR=${KERNEL_DIR:-$ROOT/kernel}
 repo=${KERNEL_REPO%.git}
 head=$(kernel_git rev-parse "origin/$KERNEL_BRANCH")
 date=$(jakarta_date +%Y-%m-%d)
-tag=${CODENAME,,}-${RELEASE_TYPE}-${date//-/}-r$GITHUB_RUN_NUMBER-${KERNEL_BRANCH#android12-5.10}
-tag=${tag%-}
+tag=${CODENAME,,}-${RELEASE_TYPE}-${date//-/}-r$GITHUB_RUN_NUMBER-${KERNEL_BRANCH//\//-}
 zips=("$ROOT"/release/*.zip)
 version=$(basename "${zips[0]}" | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+)-[0-9]{8}\.zip$/\1/')
 
@@ -72,9 +71,7 @@ fi
 } > "$ROOT/release/notes.md"
 
 prerelease=--prerelease
-if [ "$KERNEL_BRANCH" = android12-5.10 ] && [ "$RELEASE_TYPE" = stable ]; then
-	prerelease=
-fi
+[ "$RELEASE_TYPE" != stable ] || prerelease=
 gh release create "$tag" -R "$GITHUB_REPOSITORY" $prerelease \
 	--title "Aureole Kernel $CODENAME $version ($date) - $RELEASE_TYPE build" \
 	--notes-file "$ROOT/release/notes.md" \
