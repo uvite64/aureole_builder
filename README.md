@@ -45,7 +45,7 @@ setup                     for each variant
 | `configure` | `gki_defconfig`, `LOCALVERSION`, LTO mode, the OPLUS fragment, `olddefconfig` |
 | `compile` | `make headers`, `make Image.gz`, and `modules` with the OPLUS drivers |
 | `abi_check` | compares symbol checksums with the ABI, see below |
-| `package` | AnyKernel3 zip, tarball of the OPLUS modules |
+| `package` | AnyKernel3 zip, tarball of the OPLUS modules, KernelSU module |
 
 ## ABI check
 
@@ -104,6 +104,22 @@ oplus_bsp_frame_boost.ko  oplus_bsp_sched_assist.ko  ua_cpu_ioctl.ko
 `oplus_bsp_dynamic_readahead.ko` comes after `oplus_bsp_sched_assist.ko`. The
 first two can't be unloaded. `Documentation/scheduler/oplus-sched-assist.rst`
 describes their files.
+
+## KernelSU module
+
+A build with the scheduler drivers also gets `...-KernelSU-module.zip`, made
+from `kernelsu/`. It loads them at boot in the order of `modules.load`, after
+the vendor modules and before the framework starts. It is not a kernel: flash
+the kernel zip first, install this one in the KernelSU manager and reboot.
+
+- The drivers are only loaded into the kernel of the same build. Install the
+  new zip after each kernel update.
+- If a boot does not finish, the module disables itself at the next one. This
+  also happens when the phone is turned off less than 30 seconds after a boot.
+- `sepolicy.rule` lets `surfaceflinger` and `system_server` use the files.
+- `/data/adb/modules/aureole_oplus_sched/load.log` says what was loaded.
+
+It does not need a metamodule.
 
 ## Toolchain
 
@@ -241,6 +257,7 @@ Output:
 | `release/Aureole-<codename>-<variant>-<version>-<date>.zip` | flashable zip |
 | `release/Aureole-<codename>-<variant>-<version>-<date>-Image.gz` | the kernel image alone |
 | `release/Aureole-<codename>-<variant>-<version>-<date>-modules.tar.gz` | the OPLUS modules |
+| `release/Aureole-<codename>-<variant>-<version>-<date>-KernelSU-module.zip` | loads the scheduler drivers at boot |
 | `release/build-failed-<stage>-<date>.txt` | stage, exit status, commit, matching error lines, `abi.diff`, full log |
 | `out/<variant>/` | objects, `abi.expected`, `abi.actual`, `abi.diff` |
 | `build.log` | output of the last run |
