@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0
 #
-# Build Scalar Kernel, check the ABI, package an AnyKernel3 zip and report
+# Build Aureole Kernel, check the ABI, package an AnyKernel3 zip and report
 # progress to Telegram. The steps live in lib/.
 
 set -euo pipefail

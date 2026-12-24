@@ -50,14 +50,14 @@ else
 fi
 
 {
-	echo "## Scalar Kernel **$CODENAME** - $RELEASE_TYPE build"
+	echo "## Aureole Kernel **$CODENAME** - $RELEASE_TYPE build"
 	echo
 	echo "\`$KERNEL_BRANCH\` @ [${head:0:12}]($repo/commit/$head) - $CLANG_VERSION - LTO $LTO"
 	echo
 	echo "| Variant | File | SHA256 |"
 	echo "|---|---|---|"
 	for zip in "${zips[@]}"; do
-		variant=$(basename "$zip" | sed -E "s/^Scalar-$CODENAME-([A-Za-z]+)-.*/\1/")
+		variant=$(basename "$zip" | sed -E "s/^Aureole-$CODENAME-([A-Za-z]+)-.*/\1/")
 		echo "| $(variant_label "$variant") | \`$(basename "$zip")\` | \`$(sha256sum "$zip" | cut -c1-16)\` |"
 	done
 	echo
@@ -76,6 +76,6 @@ if [ "$KERNEL_BRANCH" = android12-5.10 ] && [ "$RELEASE_TYPE" = stable ]; then
 	prerelease=
 fi
 gh release create "$tag" -R "$GITHUB_REPOSITORY" $prerelease \
-	--title "Scalar Kernel $CODENAME $version ($date) - $RELEASE_TYPE build" \
+	--title "Aureole Kernel $CODENAME $version ($date) - $RELEASE_TYPE build" \
 	--notes-file "$ROOT/release/notes.md" \
 	"${zips[@]}" "$ROOT"/release/*-Image.gz

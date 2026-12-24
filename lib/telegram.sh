@@ -64,7 +64,7 @@ telegram_prepare() {
 }
 
 telegram_render() {
-	printf '%s <b>Scalar Kernel %s</b> - <code>%s</code>
+	printf '%s <b>Aureole Kernel %s</b> - <code>%s</code>
 
 <blockquote>%s</blockquote>
 

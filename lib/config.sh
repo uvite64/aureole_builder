@@ -16,11 +16,11 @@ ask_choice() {
 config_load() {
 	[ ! -f "$ROOT/config.env" ] || . "$ROOT/config.env"
 
-	KERNEL_REPO=${KERNEL_REPO:-https://github.com/itelrs4/kernel_common-5.10}
-	KERNEL_BRANCH=${KERNEL_BRANCH:-android12-5.10-staging}
+	KERNEL_REPO=${KERNEL_REPO:-https://github.com/uvite64/aureole}
+	KERNEL_BRANCH=${KERNEL_BRANCH:-aureole_oplus}
 	KERNEL_DIR=${KERNEL_DIR:-$ROOT/kernel}
 	KERNEL_REF=origin/$KERNEL_BRANCH
-	ANYKERNEL_REPO=${ANYKERNEL_REPO:-https://github.com/lifeats666ln/AnyKernel3}
+	ANYKERNEL_REPO=${ANYKERNEL_REPO:-https://github.com/uvite64/AnyKernel3}
 	SUSFS_DIR=${SUSFS_DIR:-}
 	RELEASE_DIR=$ROOT/release
 	LOG_FILE=$ROOT/build.log

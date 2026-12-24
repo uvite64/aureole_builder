@@ -6,7 +6,7 @@ package() {
 	local variant=$1 object_dir=$2 name image anykernel_dir
 
 	RELEASE_STRING=$(cat "$object_dir/include/config/kernel.release")
-	name=Scalar-$CODENAME-$variant-${RELEASE_STRING%%-*}-$(jakarta_date +%Y%m%d)
+	name=Aureole-$CODENAME-$variant-${RELEASE_STRING%%-*}-$(jakarta_date +%Y%m%d)
 	image=$object_dir/arch/arm64/boot/Image.gz
 	anykernel_dir=$object_dir/AnyKernel3
 

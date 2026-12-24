@@ -24,9 +24,9 @@ kernel_restore() {
 
 kernel_prepare() {
 	kernel_restore
-	kernel_git checkout -q -B "scalar-build-${1,,}" "$KERNEL_REF"
+	kernel_git checkout -q -B "aureole-build-${1,,}" "$KERNEL_REF"
 	if [ "$1" = SUSFS ]; then
-		kernel_git -c user.name=Scalar -c user.email=scalar@localhost \
+		kernel_git -c user.name=Aureole -c user.email=aureole@localhost \
 			am -q --3way "$SUSFS_DIR"/*.patch ||
 			{ kernel_git am --show-current-patch=diff | head -60 >&2; kernel_git am --abort; die "SUSFS patches do not apply on $KERNEL_REF"; }
 	fi
@@ -47,7 +47,7 @@ kernel_make() {
 		CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
 		KCFLAGS=-D__ANDROID_COMMON_KERNEL__ \
 		BRANCH="$BRANCH" KMI_GENERATION="$KMI_GENERATION" \
-		LOCALVERSION= KBUILD_BUILD_USER=Scalar KBUILD_BUILD_HOST="$CODENAME" \
+		LOCALVERSION= KBUILD_BUILD_USER=Aureole KBUILD_BUILD_HOST="$CODENAME" \
 		KBUILD_BUILD_TIMESTAMP="$BUILD_TIMESTAMP" "$@"
 }
 
@@ -59,7 +59,7 @@ kernel_configure() {
 	mkdir -p "$object_dir"
 
 	kernel_make "$object_dir" gki_defconfig
-	"${config_tool[@]}" --set-str LOCALVERSION "-Scalar-$CODENAME-$variant"
+	"${config_tool[@]}" --set-str LOCALVERSION "-Aureole-$CODENAME-$variant"
 	# DWARF is only read by the ABI tooling and slows LTO down
 	"${config_tool[@]}" -d DEBUG_INFO -d DEBUG_INFO_DWARF4
 	[ "$LTO" = full ] || "${config_tool[@]}" -d LTO_CLANG_FULL -e LTO_CLANG_THIN

@@ -29,7 +29,7 @@ on:
         default: never
 
 env:
-  KERNEL_REPO: https://github.com/itelrs4/kernel_common-5.10
+  KERNEL_REPO: https://github.com/uvite64/aureole
 
 jobs:
   plan:
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Git identity
-        run: git config --global user.name Scalar && git config --global user.email scalar@localhost
+        run: git config --global user.name Aureole && git config --global user.email aureole@localhost
 
       - if: env.SUSFS_DEPLOY_KEY != ''
         uses: actions/checkout@v4
