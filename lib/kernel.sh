@@ -65,6 +65,13 @@ kernel_configure() {
 	[ "$LTO" = full ] || "${config_tool[@]}" -d LTO_CLANG_FULL -e LTO_CLANG_THIN
 	kernel_make "$object_dir" olddefconfig
 
+	# olddefconfig drops what does not fit without an error
+	grep -q "^CONFIG_LTO_CLANG_${LTO^^}=y" "$object_dir/.config" ||
+		die "$variant: LTO is not $LTO after olddefconfig"
+	grep -q '^CONFIG_CFI_CLANG=y' "$object_dir/.config" || die "$variant: CFI is off"
+	grep -q '^CONFIG_CC_VERSION_TEXT="Neutron clang' "$object_dir/.config" ||
+		die "$variant: the compiler is not Neutron clang"
+
 	grep -q '^CONFIG_KSU=y' "$object_dir/.config" && has_kernelsu=1 || has_kernelsu=0
 	grep -q '^CONFIG_KSU_SUSFS=y' "$object_dir/.config" && has_susfs=1 || has_susfs=0
 	case $variant:$has_kernelsu$has_susfs in

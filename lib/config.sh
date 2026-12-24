@@ -27,11 +27,11 @@ config_load() {
 	CURRENT_STAGE=
 
 	if [ -t 0 ]; then
-		[ -n "${LTO:-}" ] || ask_choice LTO "LTO:" full thin
+		[ -n "${LTO:-}" ] || ask_choice LTO "LTO:" thin full
 		[ -n "${CODENAME:-}" ] || read -rp "Codename: " CODENAME
 		[ -n "${CLEAN:-}" ] || read -rp "Clean build? [y/N] " CLEAN
 	fi
-	LTO=${LTO:-full}
+	LTO=${LTO:-thin}
 	CLEAN=${CLEAN:-n}
 	CODENAME=${CODENAME:-}
 	RELEASE_TYPE=${RELEASE_TYPE:-weekly}
