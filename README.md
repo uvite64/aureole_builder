@@ -94,6 +94,17 @@ provide it. `oplus_mem_proc.ko` comes before the other `oplus_bsp_*` modules.
 `Documentation/admin-guide/blockdev/hybridswap.rst` in the kernel tree says how
 to set it up.
 
+The scheduler drivers are only in the branch `aureole_oplus_sched`. Load them
+after the scheduler modules of MediaTek from `vendor_boot` and `vendor_dlkm`:
+
+```text
+oplus_bsp_frame_boost.ko  oplus_bsp_sched_assist.ko  ua_cpu_ioctl.ko
+```
+
+`oplus_bsp_dynamic_readahead.ko` comes after `oplus_bsp_sched_assist.ko`. The
+first two can't be unloaded. `Documentation/scheduler/oplus-sched-assist.rst`
+describes their files.
+
 ## Toolchain
 
 `neutron-clang-06092026` (LLVM 24) comes from the Neutron-Toolchains
