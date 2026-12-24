@@ -1,0 +1,7 @@
+# The framework runs these ioctls all the time. A plain ioctl permission is
+# not enough, the policy of Android has a list of the numbers for proc files.
+allow surfaceflinger proc file { getattr open read write ioctl }
+allow system_server proc file { getattr open read write ioctl }
+allowxperm surfaceflinger proc file ioctl 0xde00-0xdeff
+allowxperm system_server proc file ioctl 0xde00-0xdeff
+allowxperm system_server proc file ioctl 0x2700-0x2701

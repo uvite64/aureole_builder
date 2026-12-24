@@ -1,0 +1,6 @@
+id=aureole_oplus_sched
+name=Aureole OPlus Sched Assist
+version=@VERSION@
+versionCode=@VERSION_CODE@
+author=uvite64
+description=Loads Sched Assist, the frame groups and dynamic_readahead before the framework starts. Only for @KERNEL@. Log: load.log in the module folder.
