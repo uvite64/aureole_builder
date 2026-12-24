@@ -16,9 +16,8 @@ package() {
 	cp "$image" "$anykernel_dir/"
 	# anykernel.sh reads the version from a raw Image, print it directly
 	sed -i "s|^ui_print \"- Kernel: .*|ui_print \"- Kernel: $RELEASE_STRING\"\nui_print \"- Built: $BUILD_TIMESTAMP\"|" "$anykernel_dir/anykernel.sh"
-	if [ "$variant" = Vanilla ]; then
-		sed -i 's/ Install KernelSU-Next manager[^.]*after boot\.//; /KernelSU-Next/d' "$anykernel_dir/anykernel.sh"
-		sed -i 's/KernelSU-Next + SUSFS/none (vanilla)/' "$anykernel_dir/banner"
+	if [ "$variant" = SUSFS ]; then
+		sed -i '/^flash_boot;/i ui_print "- Root  : KernelSU-Next + SUSFS (built-in)";' "$anykernel_dir/anykernel.sh"
 	fi
 
 	mkdir -p "$RELEASE_DIR"
