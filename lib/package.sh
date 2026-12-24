@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0
 #
-# AnyKernel3 packaging. Sets RELEASE_STRING and ZIP_FILE for the caller.
+# AnyKernel3 packaging. Sets RELEASE_STRING, ZIP_FILE and MODULES_FILE for the
+# caller.
 
 package() {
 	local variant=$1 object_dir=$2 name image anykernel_dir
@@ -25,4 +26,22 @@ package() {
 	rm -f "$ZIP_FILE"
 	(cd "$anykernel_dir" && zip -qr9 "$ZIP_FILE" * -x README.md '*placeholder')
 	cp "$image" "$RELEASE_DIR/$name-Image.gz"
+}
+
+# The OPLUS drivers are modules, and the zip only has the kernel image. Pack
+# them on their own, zsmalloc is there because the zram driver needs it.
+package_modules() {
+	local object_dir=$1 staging=$1/modules-staging module
+
+	MODULES_FILE=
+	[ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ] || return 0
+	rm -rf "$staging"
+	mkdir -p "$staging"
+	while read -r module; do
+		llvm-strip --strip-debug -o "$staging/$(basename "$module")" "$module"
+	done < <(find "$object_dir/drivers/oplus" "$object_dir/mm/zsmalloc.ko" -name '*.ko')
+	[ -f "$staging/oplus_bsp_hybridswap_zram.ko" ] || die "the OPLUS modules were not built"
+
+	MODULES_FILE=${ZIP_FILE%.zip}-modules.tar.gz
+	tar -C "$staging" --sort=name --owner=0 --group=0 -czf "$MODULES_FILE" .
 }

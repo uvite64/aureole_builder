@@ -44,6 +44,7 @@ for variant in "${VARIANTS[@]}"; do
 
 	telegram_status "$label: package"
 	package "$variant" "$object_dir"
+	package_modules "$object_dir"
 	report_result "$variant" "$duration"
 done
 

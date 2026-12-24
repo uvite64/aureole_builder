@@ -44,9 +44,11 @@ report_result() {
 	duration="$(( $2 / 60 ))m $(( $2 % 60 ))s"
 	block=$(result_block "$variant" "$seconds")
 	RESULTS+=("$RELEASE_STRING ($duration)" "  $ZIP_FILE")
+	[ -z "$MODULES_FILE" ] || RESULTS+=("  $MODULES_FILE")
 	FINISH_LINES+="${FINISH_LINES:+$'\n'$'\n'}<b>$name</b>"$'\n'"$block"
 
 	telegram_send_file "$ZIP_FILE" "<b>Build success</b> - $name"$'\n'$'\n'"$block"
+	[ -z "$MODULES_FILE" ] || telegram_send_file "$MODULES_FILE" "<b>OPLUS modules</b> - $name"
 }
 
 report_failure() {

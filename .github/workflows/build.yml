@@ -120,7 +120,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Aureole-${{ matrix.codename }}-${{ inputs.release_type }}-${{ env.KERNEL_BRANCH }}
-          path: release/*.zip
+          path: |
+            release/*.zip
+            release/*-modules.tar.gz
           retention-days: 14
 
       - name: Release

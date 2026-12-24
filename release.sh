@@ -17,6 +17,9 @@ head=$(kernel_git rev-parse "origin/$KERNEL_BRANCH")
 date=$(jakarta_date +%Y-%m-%d)
 tag=${CODENAME,,}-${RELEASE_TYPE}-${date//-/}-r$GITHUB_RUN_NUMBER-${KERNEL_BRANCH//\//-}
 zips=("$ROOT"/release/*.zip)
+shopt -s nullglob
+modules=("$ROOT"/release/*-modules.tar.gz)
+shopt -u nullglob
 version=$(basename "${zips[0]}" | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+)-[0-9]{8}\.zip$/\1/')
 
 # the previous release of this branch records its kernel head in a comment
@@ -59,6 +62,9 @@ fi
 		variant=$(basename "$zip" | sed -E "s/^Aureole-$CODENAME-([A-Za-z]+)-.*/\1/")
 		echo "| $(variant_label "$variant") | \`$(basename "$zip")\` | \`$(sha256sum "$zip" | cut -c1-16)\` |"
 	done
+	for file in "${modules[@]}"; do
+		echo "| OPLUS modules | \`$(basename "$file")\` | \`$(sha256sum "$file" | cut -c1-16)\` |"
+	done
 	echo
 	echo "$heading"
 	echo
@@ -75,4 +81,4 @@ prerelease=--prerelease
 gh release create "$tag" -R "$GITHUB_REPOSITORY" $prerelease \
 	--title "Aureole Kernel $CODENAME $version ($date) - $RELEASE_TYPE build" \
 	--notes-file "$ROOT/release/notes.md" \
-	"${zips[@]}" "$ROOT"/release/*-Image.gz
+	"${zips[@]}" "${modules[@]}" "$ROOT"/release/*-Image.gz

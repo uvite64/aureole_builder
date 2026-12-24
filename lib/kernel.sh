@@ -3,6 +3,8 @@
 # Kernel tree: fetch, per-variant checkout, configure and compile.
 
 KVM_MAKEFILE=arch/arm64/kvm/Makefile
+# only in the branches which have the OPLUS drivers
+DRIVERS_FRAGMENT=arch/arm64/configs/oplus_gki.fragment
 
 kernel_fetch() {
 	if [ -d "$KERNEL_DIR/.git" ]; then
@@ -51,6 +53,15 @@ kernel_make() {
 		KBUILD_BUILD_TIMESTAMP="$BUILD_TIMESTAMP" "$@"
 }
 
+kernel_check_fragment() {
+	local option
+
+	[ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ] || return 0
+	while read -r option; do
+		grep -qxF "$option" "$1/.config" || die "$option was dropped by olddefconfig"
+	done < <(grep -E '^(CONFIG_|# CONFIG_.* is not set)' "$KERNEL_DIR/$DRIVERS_FRAGMENT")
+}
+
 kernel_configure() {
 	local variant=$1 object_dir=$2 has_kernelsu has_susfs
 	local config_tool=("$KERNEL_DIR/scripts/config" --file "$object_dir/.config")
@@ -63,7 +74,12 @@ kernel_configure() {
 	# DWARF is only read by the ABI tooling and slows LTO down
 	"${config_tool[@]}" -d DEBUG_INFO -d DEBUG_INFO_DWARF4
 	[ "$LTO" = full ] || "${config_tool[@]}" -d LTO_CLANG_FULL -e LTO_CLANG_THIN
+	if [ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ]; then
+		"$KERNEL_DIR/scripts/kconfig/merge_config.sh" -m -O "$object_dir" \
+			"$object_dir/.config" "$KERNEL_DIR/$DRIVERS_FRAGMENT"
+	fi
 	kernel_make "$object_dir" olddefconfig
+	kernel_check_fragment "$object_dir"
 
 	# olddefconfig drops what does not fit without an error
 	grep -q "^CONFIG_LTO_CLANG_${LTO^^}=y" "$object_dir/.config" ||
@@ -83,5 +99,9 @@ kernel_configure() {
 kernel_compile() {
 	# KernelSU-Next builds its preinit runner against usr/include
 	kernel_make "$1" headers
-	kernel_make "$1" Image.gz
+	if [ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ]; then
+		kernel_make "$1" Image.gz modules
+	else
+		kernel_make "$1" Image.gz
+	fi
 }
