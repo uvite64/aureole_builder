@@ -16,7 +16,8 @@ repo=${KERNEL_REPO%.git}
 head=$(kernel_git rev-parse "origin/$KERNEL_BRANCH")
 date=$(jakarta_date +%Y-%m-%d)
 tag=${CODENAME,,}-${RELEASE_TYPE}-${date//-/}-r$GITHUB_RUN_NUMBER-${KERNEL_BRANCH//\//-}
-zips=("$ROOT"/release/*.zip)
+# the kernel zips end in the date, other zips have a suffix after it
+zips=("$ROOT"/release/*-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].zip)
 shopt -s nullglob
 modules=("$ROOT"/release/*-modules.tar.gz)
 shopt -u nullglob
