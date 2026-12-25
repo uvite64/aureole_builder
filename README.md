@@ -45,7 +45,7 @@ setup                     for each variant
 | `configure` | `gki_defconfig`, `LOCALVERSION`, LTO mode, the OPLUS fragment, `olddefconfig` |
 | `compile` | `make headers`, `make Image.gz`, and `modules` with the OPLUS drivers |
 | `abi_check` | compares symbol checksums with the ABI, see below |
-| `package` | AnyKernel3 zip, tarball of the OPLUS modules, KernelSU module if needed |
+| `package` | AnyKernel3 zip, and the drivers which are modules |
 
 ## ABI check
 
@@ -74,48 +74,31 @@ refusing the module with "disagrees about version of symbol". Vendor modules
 are never rebuilt, so every value in the XML has to survive. The check cannot
 see semantic changes behind an unchanged type.
 
-## OPLUS modules
+## OPLUS drivers
 
-If the branch has `arch/arm64/configs/oplus_gki.fragment`, the drivers which it
-sets to `=m` are packed into `...-modules.tar.gz`. The zip only flashes
-the `boot` partition and does **not** install them.
+`arch/arm64/configs/oplus_gki.fragment` in the branch has the options for the
+OPLUS drivers. All of them are part of the kernel image, so flashing the zip is
+enough. They need neither root nor changes to the ROM.
 
-HybridSwap has its own zram driver. It can't be loaded together with the stock
-`zram.ko` from `vendor_dlkm`, so replace that one in the ROM build. Load the
-modules in this order:
-
-```text
-zsmalloc.ko  crypto_zstdn.ko  oplus_bsp_hybridswap_zram.ko
-```
-
-The default algorithm is `lzo-rle`. The stock `lzo.ko` and `lzo-rle.ko` still
-provide it. `oplus_mem_proc.ko` comes before the other `oplus_bsp_*` modules.
-
-`Documentation/admin-guide/blockdev/hybridswap.rst` in the kernel tree says how
-to set it up.
-
-## Built-in OPLUS drivers
-
-Sched assist, the frame groups, dynamic_readahead and horae_shell_temp are part
-of the kernel image, so flashing the zip is enough. They need neither root nor
-changes to the ROM.
-
-The scheduler drivers start once the modules in
-`CONFIG_OPLUS_SCHED_WAIT_MODULES` are loaded, which are the ones of MediaTek in
-`vendor_dlkm`. They stay off if one of them is missing.
-`/proc/oplus_frame_boost/info` exists when they run.
-`Documentation/scheduler/oplus-sched-assist.rst` describes their files.
+- **Scheduler** (sched assist and the frame groups): starts once the modules in
+  `CONFIG_OPLUS_SCHED_WAIT_MODULES` are loaded, which are the ones of MediaTek
+  in `vendor_dlkm`. It stays off if one of them is missing.
+  `/proc/oplus_frame_boost/info` exists when it runs. See
+  `Documentation/scheduler/oplus-sched-assist.rst`.
+- **HybridSwap**: replaces the zram of the vendor, whose `zram.ko`,
+  `zsmalloc.ko` and `memfusion.ko` are skipped. It works as a plain zram until
+  the ROM enables HybridSwap in `/sys/block/zram0`. See
+  `Documentation/admin-guide/blockdev/hybridswap.rst`.
+- **Memory management**: files in `/proc/oplus_mem`, and less readahead for
+  tasks in the background.
+- **horae**: `/proc/shell-temp`.
 
 An image can't carry SELinux rules. `kernelsu/sepolicy.rule` lists what the
-policy of the ROM has to allow.
+policy of the ROM has to allow for the scheduler.
 
-## KernelSU module
-
-If the fragment has the scheduler drivers as modules (`=m`) instead, the build
-also makes `...-KernelSU-module.zip` from `kernelsu/`, which loads them at boot.
-It only works with the kernel of the same build, and disables itself if a boot
-does not finish. The log is
-`/data/adb/modules/aureole_oplus_sched/load.log`.
+Drivers which the fragment sets to `=m` are packed into `...-modules.tar.gz`
+instead. If the scheduler drivers are among them, the build also makes
+`...-KernelSU-module.zip` from `kernelsu/`, which loads them at boot.
 
 ## Toolchain
 
@@ -252,7 +235,7 @@ Output:
 |---|---|
 | `release/Aureole-<codename>-<variant>-<version>-<date>.zip` | flashable zip |
 | `release/Aureole-<codename>-<variant>-<version>-<date>-Image.gz` | the kernel image alone |
-| `release/Aureole-<codename>-<variant>-<version>-<date>-modules.tar.gz` | the OPLUS modules |
+| `release/Aureole-<codename>-<variant>-<version>-<date>-modules.tar.gz` | the OPLUS drivers, if they are modules |
 | `release/Aureole-<codename>-<variant>-<version>-<date>-KernelSU-module.zip` | loads the scheduler drivers if they are modules |
 | `release/build-failed-<stage>-<date>.txt` | stage, exit status, commit, matching error lines, `abi.diff`, full log |
 | `out/<variant>/` | objects, `abi.expected`, `abi.actual`, `abi.diff` |
