@@ -27,19 +27,19 @@ package() {
 	cp "$image" "$RELEASE_DIR/$name-Image.gz"
 }
 
-# The OPLUS drivers are modules, and the zip only has the kernel image. Pack
-# them on their own, zsmalloc is there because the zram driver needs it.
+# The zip only has the kernel image. Pack the OPLUS drivers which the fragment
+# sets to =m on their own, with zsmalloc if the zram driver needs it.
 package_modules() {
 	local object_dir=$1 staging=$1/modules-staging module
 
 	MODULES_FILE=
-	[ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ] || return 0
 	rm -rf "$staging"
+	[ -f "$KERNEL_DIR/$DRIVERS_FRAGMENT" ] || return 0
 	mkdir -p "$staging"
 	while read -r module; do
-		llvm-strip --strip-debug -o "$staging/$(basename "$module")" "$module"
-	done < <(find "$object_dir/drivers/oplus" "$object_dir/mm/zsmalloc.ko" -name '*.ko')
-	[ -f "$staging/oplus_bsp_hybridswap_zram.ko" ] || die "the OPLUS modules were not built"
+		llvm-strip --strip-debug -o "$staging/$(basename "$module")" "$object_dir/$module"
+	done < <(grep -E '^(drivers/oplus/.*|mm/zsmalloc)\.ko$' "$object_dir/modules.order")
+	[ -n "$(ls "$staging")" ] || return 0
 
 	MODULES_FILE=${ZIP_FILE%.zip}-modules.tar.gz
 	tar -C "$staging" --sort=name --owner=0 --group=0 -czf "$MODULES_FILE" .
